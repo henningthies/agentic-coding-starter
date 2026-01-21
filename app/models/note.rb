@@ -1,3 +1,4 @@
 class Note < ApplicationRecord
-  # Validations will be added in Day 1
+  validates :title, presence: true
+  validates :content, presence: true
 end
