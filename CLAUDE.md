@@ -13,9 +13,24 @@ A simple notes application for learning Agentic Coding with Claude Code.
 
 Simple MVC structure:
 
-- `app/models/note.rb` - Note model with validations and search scope
-- `app/controllers/notes_controller.rb` - Standard CRUD actions
+- `app/models/` - Note, Tag, NoteTag models
+- `app/controllers/notes_controller.rb` - CRUD with search and tag filtering
 - `app/views/notes/` - View templates with Tailwind styling
+
+## Models
+
+### Note
+- `title` (string, required)
+- `content` (text, required)
+- Has many tags through note_tags
+- `tag_list` virtual attribute for comma-separated tags
+
+### Tag
+- `name` (string, unique, lowercase)
+- Has many notes through note_tags
+
+### NoteTag
+- Join table for many-to-many
 
 ## Conventions
 
@@ -26,9 +41,10 @@ Simple MVC structure:
 
 ## Key Files
 
-- `app/models/note.rb` - The Note model
-- `app/controllers/notes_controller.rb` - CRUD controller
-- `app/views/notes/index.html.erb` - List with search
+- `app/models/note.rb` - Note model with tag_list
+- `app/models/tag.rb` - Tag model
+- `app/controllers/notes_controller.rb` - CRUD + filters
+- `app/views/notes/index.html.erb` - List with search and tag filter
 - `config/routes.rb` - RESTful routes
 
 ## Don'ts
@@ -43,13 +59,8 @@ Simple MVC structure:
 - Create, read, update, delete notes
 - Title and content validations
 - Simple search (title and content)
-
-## Next Steps (for practice)
-
-- Add tags to notes (many-to-many)
-- Add archive/soft delete
-- Add sorting options
-- Improve search with highlighting
+- Tags with filtering
+- Clickable tag badges
 
 ## Commands
 

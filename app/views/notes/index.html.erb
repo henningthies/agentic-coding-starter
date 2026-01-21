@@ -15,15 +15,29 @@
     <%= form_with url: notes_path, method: :get, class: "flex gap-2" do |f| %>
       <%= f.text_field :q, value: @query, placeholder: "Search notes...", class: "flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500" %>
       <%= f.submit "Search", class: "bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 cursor-pointer" %>
-      <% if @query.present? %>
+      <% if @query.present? || @tag_filter.present? %>
         <%= link_to "Clear", notes_path, class: "px-4 py-2 text-gray-500 hover:text-gray-700" %>
       <% end %>
     <% end %>
   </div>
 
-  <% if @query.present? %>
+  <!-- Tags Filter -->
+  <% if @all_tags.any? %>
+    <div class="mb-6 flex flex-wrap gap-2">
+      <span class="text-sm text-gray-500 py-1">Filter by tag:</span>
+      <% @all_tags.each do |tag| %>
+        <%= link_to tag.name,
+            notes_path(tag: tag.name, q: @query),
+            class: "px-3 py-1 rounded-full text-sm #{@tag_filter == tag.name ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @query.present? || @tag_filter.present? %>
     <p class="text-sm text-gray-500 mb-4">
-      Found <%= pluralize(@notes.count, "note") %> matching "<%= @query %>"
+      Found <%= pluralize(@notes.count, "note") %>
+      <% if @query.present? %>matching "<%= @query %>"<% end %>
+      <% if @tag_filter.present? %>with tag "<%= @tag_filter %>"<% end %>
     </p>
   <% end %>
 
@@ -35,15 +49,29 @@
             <%= link_to note.title.presence || "Untitled", note, class: "hover:text-blue-600" %>
           </h2>
           <p class="text-gray-600 line-clamp-2"><%= truncate(note.content, length: 150) %></p>
-          <p class="text-sm text-gray-400 mt-3"><%= time_ago_in_words(note.created_at) %> ago</p>
+
+          <div class="flex items-center justify-between mt-3">
+            <% if note.tags.any? %>
+              <div class="flex gap-1">
+                <% note.tags.each do |tag| %>
+                  <%= link_to tag.name,
+                      notes_path(tag: tag.name),
+                      class: "px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200" %>
+                <% end %>
+              </div>
+            <% else %>
+              <div></div>
+            <% end %>
+            <p class="text-sm text-gray-400"><%= time_ago_in_words(note.created_at) %> ago</p>
+          </div>
         </div>
       <% end %>
     </div>
   <% else %>
     <div class="text-center py-12 text-gray-500">
-      <% if @query.present? %>
-        <p class="mb-4">No notes found matching "<%= @query %>"</p>
-        <%= link_to "Clear search", notes_path, class: "text-blue-600 hover:underline" %>
+      <% if @query.present? || @tag_filter.present? %>
+        <p class="mb-4">No notes found.</p>
+        <%= link_to "Clear filters", notes_path, class: "text-blue-600 hover:underline" %>
       <% else %>
         <p class="mb-4">No notes yet.</p>
         <%= link_to "Create your first note", new_note_path, class: "text-blue-600 hover:underline" %>

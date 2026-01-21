@@ -2,8 +2,10 @@ class NotesController < ApplicationController
   before_action :set_note, only: %i[show edit update destroy]
 
   def index
-    @notes = Note.search(params[:q]).order(created_at: :desc)
+    @notes = Note.search(params[:q]).with_tag(params[:tag]).order(created_at: :desc)
     @query = params[:q]
+    @tag_filter = params[:tag]
+    @all_tags = Tag.joins(:notes).distinct.order(:name)
   end
 
   def show
@@ -46,6 +48,6 @@ class NotesController < ApplicationController
   end
 
   def note_params
-    params.require(:note).permit(:title, :content)
+    params.require(:note).permit(:title, :content, :tag_list)
   end
 end
