@@ -2,7 +2,8 @@ class NotesController < ApplicationController
   before_action :set_note, only: %i[show edit update destroy]
 
   def index
-    @notes = Note.order(created_at: :desc)
+    @notes = Note.search(params[:q]).order(created_at: :desc)
+    @query = params[:q]
   end
 
   def show
